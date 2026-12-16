@@ -25,7 +25,7 @@ ol{padding-left:26px}li{padding:5px 0}li b{float:right}
 const CONFIG={url:"https://komhbuaqwwbszsnnyezc.supabase.co",key:"sb_publishable_sVsDnN7BkuTDpqGf5qkueg_ztBKJSbg"};
 
 const GAMES=[
- {id:"coffee",name:"Tribe Coffee House",blurb:"Run a cozy coffee cart. Pull shots, steam milk, pour latte art and roast your own beans. Grow it into a café and then a roastery. Your score is everything your shop has earned. PLEASE RUN CARPE DIEM OUT OF BUSINESS."},
+ {id:"coffee",name:"Tribe Coffee House",blurb:"Run a cozy coffee cart. Pull shots, steam milk, pour latte art and roast your own beans. Grow it into a café and then a roastery. Your score is your shop's total lifetime earnings. PLEASE RUN CARPE DIEM OUT OF BUSINESS."},
  {id:"bayway",name:"Bayway Bonanza",blurb:"Drive west from the Eastern Shore, across the Bayway and into Mobile. No finish line. Tap left or right to change lanes, dodge traffic, grab king cakes and sweet tea, and see how far you get."},
  {id:"river",name:"River Run",blurb:"Steer the raft. Dodge buoys, driftwood and gators. One life only. Grab moon pies, shrimp and power-ups. Whirlpools spin you out of control for a second.",x:30,y:52},
  {id:"loadout",name:"Load Out",blurb:"A trailer packing speed run. How many loads can you pack in 90 seconds?",x:70,y:162},
@@ -315,7 +315,7 @@ function coffee(g){
  const S=Object.assign({name:"Tribe Coffee House",coins:40,earned:0,stage:0,drinks:0,cups:14,origin:"house",roastQ:1,beans:["house"],menu:["espresso","latte"],gear:{grinder:1,steamer:1,roaster:1},decor:[],hearts:{},rush:"",streak:0,days:[],markup:{},hired:[],jobs:{roaster:null,barista:null,cleanup:null},tidy:100},load("coffee",{}));
  const keep=()=>save("coffee",S), day=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toDateString()};
  if(!S.days.includes(day())){S.days.push(day());keep()}
- const shop=()=>ROAST_STAGES[S.stage], worth=()=>Math.min(100000,Math.round(S.earned));
+ const shop=()=>ROAST_STAGES[S.stage], worth=()=>Math.round(S.earned);
  let queue=[],leaving=[],spawn=3,t=0,id,drawerRaf,rushLeft=0,unsent=0,toastT=0,order=null,dead=false;
  const send=()=>{unsent=0;submit("coffee",worth())};
 
@@ -377,7 +377,7 @@ function coffee(g){
  show(root);
  const say=m=>{toast.textContent=m;toastT=4};
  function hud(){
-  title.replaceChildren(el("b",{textContent:S.name}),el("span",{textContent:shop().n+" · Day "+S.days.length+" · Earned $"+worth()}));
+  title.replaceChildren(el("b",{textContent:S.name}),el("span",{textContent:shop().n+" · Day "+S.days.length+" · Lifetime earnings $"+worth().toLocaleString("en-US")}));
   const gear=btn("⚙️",settings);
   pills.replaceChildren(el("div",{textContent:"🪙 $"+S.coins.toFixed(2)}),el("div",{textContent:"🛍️ "+S.cups}),el("div",{textContent:"🔥 "+S.streak}),wipe,gear);
   rush.hidden=S.rush===day();
@@ -407,7 +407,7 @@ function coffee(g){
   open(h("Regulars"),p("Make their drinks well to earn hearts. Hearts mean bigger tips."),...FOLKS.map(([n,f])=>{const k=Math.min(5,Math.floor((S.hearts[n]||0)/3));return item(n,"Usually orders: "+DRINKS[f].n+"  "+"♥".repeat(k)+"♡".repeat(5-k),"")}),shut())}
  function settings(){
   const i=el("input",{value:S.name,maxLength:24});
-  open(h("Name your shop"),i,btn("Save",()=>{S.name=i.value.trim().slice(0,24)||"Tribe Coffee House";keep();close()},"big"),p("Your score on the leaderboard is everything your shop has earned."),shut())}
+  open(h("Name your shop"),i,btn("Save",()=>{S.name=i.value.trim().slice(0,24)||"Tribe Coffee House";keep();close()},"big"),p("Your leaderboard score is your shop's total lifetime earnings."),shut())}
  function startRush(){
   S.streak=S.rush===day(1)?S.streak+1:1;S.rush=day();const bonus=Math.min(50,S.streak*8);S.coins+=bonus;S.earned+=bonus;S.cups+=6;
   rushLeft=6;queue=[];for(let i=0;i<6;i++)arrive(i*.5);keep();say("Morning rush! 6 orders, double tips, +$"+bonus+" streak bonus");hud()}
@@ -1559,7 +1559,7 @@ function intro(g){
  }catch(e){}})();
 }
 /* Dance scores are stored as points*1000+percent of steps hit, so the board sorts by points and can still show the percent */
-const dscore=(id,v)=>/^dance-/.test(id)?(v%1000)+"% · "+Math.floor(v/1000):v;
+const dscore=(id,v)=>/^dance-/.test(id)?(v%1000)+"% · "+Math.floor(v/1000):id==="coffee"?"$"+Math.round(v).toLocaleString("en-US"):v;
 async function submit(game,score){
  if(!me||score<=0)return true;
  const local=load("scores",{});local[game]=Math.max(local[game]||0,score);save("scores",local);
