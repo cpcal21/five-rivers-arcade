@@ -1578,6 +1578,7 @@ async function over(g,score,pct){
 const LB_CSS=`.lb{border-radius:18px;overflow:hidden;background:#2b88d4}
 .lb .town{border-radius:0}
 .lb .street{background:#2f8bd5 repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 110px),repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 110px);padding:14px 12px 18px}
+.lb .bt{background:linear-gradient(#1b2f6b,#14487c);border-bottom:4px solid #ffd23f;text-align:center;padding:12px 10px 11px}.lb .bt small{display:block;font-size:12px;font-weight:900;letter-spacing:2px;color:#ffe9a8}.lb .bt b{display:block;font-size:46px;line-height:1.08;font-weight:900;color:#ffd23f;text-shadow:0 2px 0 #9a6b00,0 0 18px #ffd23f88;font-variant-numeric:tabular-nums}.lb .bt span{font-size:12px;font-weight:800;color:#ffe9a8}
 .lb .lead{text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 0 #14487c,0 0 6px #14487c;margin-bottom:12px}
 .lb .card+.card{margin-top:14px}
 .lb .card.here{outline:4px solid #ffd23f}
@@ -1614,9 +1615,11 @@ async function boards(id){
  const rowsFor=GAMES.flatMap(g=>["bayway","loadout","mardi"].includes(g.id)?[{...g,id:({bayway:"bayway-2",loadout:"loadout-2",mardi:"mardi-2"})[g.id],base:g.id}]:g.id==="dance"?Object.values(LEVELS).map(v=>({...g,id:v.id,base:"dance",name:g.name+" · "+v.label})):[g]);
  const cards=rowsFor.map(g=>{const list=el("ol"),note=el("p",{className:"note",textContent:"Loading..."});
   return{g,list,note,card:el("div",{className:"card"},el("h3",{textContent:g.name}),list,note)}});
+ const bt={n:el("b",{textContent:"..."}),s:el("span",{textContent:"of "+fmt(BEADS_GOAL)})};bt.box=el("div",{className:"bt"},el("small",{textContent:"BEADS IN THE TREE"}),bt.n,bt.s);
  show(el("style",{textContent:TOWN_CSS+LB_CSS}),el("div",{className:"top"},el("h1",{textContent:"High Scores"}),btn("Main menu",home,"alt")),
-  el("div",{className:"lb"},lbScene(),el("div",{className:"street"},
+  el("div",{className:"lb"},bt.box,lbScene(),el("div",{className:"street"},
    el("p",{className:"lead",textContent:online?"All-time top three":"All-time top three · preview: scores stay on this device"}),...cards.map(c=>c.card))));
+ beadsTotal().then(r=>{bt.n.textContent=fmt(r.total);bt.s.textContent="of "+fmt(BEADS_GOAL)+(r.players?" · "+r.players+" players":"")+(r.local?" · preview":"")}).catch(()=>{bt.n.textContent="--"});
  const want=cards.find(c=>(c.g.base||c.g.id)===id);if(want){want.card.classList.add("here");want.card.scrollIntoView({block:"center"})}
  await Promise.all(cards.map(async({g,list,note})=>{try{
   if(g.id==="beads"){let rows=online?await api("beads_top?select=name,total&limit=3"):(me?[{name:me.name,total:load("beadsMine",0)}]:[]);note.textContent=rows.length?"Top contributors":"No beads yet. Be the first!";list.append(...rows.map(r=>el("li",{className:me&&me.name===r.name?"me":""},el("span",{textContent:r.name}),el("b",{textContent:fmt(r.total)}))));try{const r=await beadsTotal();note.textContent=(rows.length?"Top contributors · ":"")+"Community: "+fmt(r.total)+" / "+fmt(BEADS_GOAL)}catch(e){}return}
@@ -2271,10 +2274,10 @@ function tallyRows(t){
  return el("div",{},row,el("p",{className:"note",textContent:lead}));
 }
 async function result(g,m,rk,won){
- const status=el("p",{textContent:won?"Adding your win...":"No win this time."}),board=el("div",{});
+ const status=el("p",{textContent:won?"Adding your win...":"Adding a point for "+TITLE[rk]+"..."}),board=el("div",{});
  show(el("div",{className:"panel"},beast(won?m.kind:rk),el("h2",{textContent:won?"Your "+TITLE[m.kind]+" wins!":TITLE[rk]+" takes it."}),status,board,
   el("div",{className:"row"},btn("Play again",()=>rumble(g)),btn("Main menu",home,"alt"))));
- if(won)try{await addWin(m.kind);status.textContent="Win added for "+TITLE[m.kind]+"!"}catch(e){status.textContent="Couldn't reach the scoreboard, so this win wasn't counted."}
+ try{await addWin(won?m.kind:rk);status.textContent=won?"Win added for "+TITLE[m.kind]+"!":"Point added for "+TITLE[rk]+"."}catch(e){status.textContent="Couldn't reach the scoreboard, so this point wasn't counted."}
  try{board.replaceChildren(tallyRows(await mascotTally()))}catch(e){}
 }
 
