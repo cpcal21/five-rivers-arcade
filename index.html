@@ -25,7 +25,7 @@ ol{padding-left:26px}li{padding:5px 0}li b{float:right}
 const CONFIG={url:"https://komhbuaqwwbszsnnyezc.supabase.co",key:"sb_publishable_sVsDnN7BkuTDpqGf5qkueg_ztBKJSbg"};
 
 const GAMES=[
- {id:"coffee",name:"Tribe Coffee House",blurb:"Run a cozy coffee cart. Pull shots, steam milk, pour latte art and roast your own beans. Grow it into a café and then a roastery. Your score is everything your shop has earned."},
+ {id:"coffee",name:"Tribe Coffee House",blurb:"Run a cozy coffee cart. Pull shots, steam milk, pour latte art and roast your own beans. Grow it into a café and then a roastery. Your score is everything your shop has earned. PLEASE RUN CARPE DIEM OUT OF BUSINESS."},
  {id:"bayway",name:"Bayway Bonanza",blurb:"Drive west from the Eastern Shore, across the Bayway and into Mobile. No finish line. Tap left or right to change lanes, dodge traffic, grab king cakes and sweet tea, and see how far you get."},
  {id:"river",name:"River Run",blurb:"Steer the raft. Dodge buoys, driftwood and gators. One life only. Grab moon pies, shrimp and power-ups. Whirlpools spin you out of control for a second.",x:30,y:52},
  {id:"loadout",name:"Load Out",blurb:"A trailer packing speed run. How many loads can you pack in 90 seconds?",x:70,y:162},
@@ -1773,6 +1773,27 @@ function river(g){
 }
 
 /* Bayway Bonanza: an endless drive west from the Eastern Shore, across the Bayway, through the tunnel and into downtown Mobile, then around again. */
+/* driving music for Bayway Bonanza: a four-on-the-floor beat, pumping bass and a bright arpeggio, built once as a looping WAV */
+const DRIVE=(()=>{
+ const SR=22050,BPM=148,Bd=60/BPM,BAR=Bd*4,BARS=8,N=Math.floor(SR*BAR*BARS);
+ const CH=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],ROOT=[45,41,48,43],BP=[0,0,12,0,0,12,0,7],AP=[0,1,2,1,0,1,2,1,0,1,2,1,2,1,2,1];
+ const f=n=>440*Math.pow(2,(n-69)/12),tri=p=>4*Math.abs(p-Math.floor(p+.5))-1,sq=p=>(p%1)<.5?1:-1,saw=p=>2*(p-Math.floor(p+.5));
+ let a=null,url=null;
+ const build=()=>{const b=new ArrayBuffer(44+N*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+N*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,N*2,true);
+  let nz=0,hp=0;
+  for(let i=0;i<N;i++){const t=i/SR,bar=Math.floor(t/BAR),bt=t-bar*BAR,c=bar%4,bb=bt%Bd,beat=Math.floor(bt/Bd),q=Bd/4,s16=Math.floor(bt/q),st=bt-s16*q,e8=Math.floor(bt/(Bd/2)),eb=bt-e8*(Bd/2);let s=0;
+   const duck=1-.65*Math.exp(-bb*11);
+   s+=Math.sin(6.2832*(48*bb+3.2*(1-Math.exp(-bb*38))*0+ (130/38)*(1-Math.exp(-bb*38))))*Math.exp(-bb*8)*.85;
+   if(beat%2===1&&bb<.2){nz+=(Math.random()*2-1-nz)*.8;s+=nz*Math.exp(-bb*20)*.3+Math.sin(6.2832*190*bb)*Math.exp(-bb*25)*.18}
+   if(s16%2===1&&st<.05){const r=Math.random()*2-1;hp=r-hp*.0;s+=(r-nz*.3)*Math.exp(-st*70)*.13}
+   const bn=ROOT[c]+BP[e8%8],bf=f(bn);s+=(saw(bf*eb)*.34+tri(bf*eb)*.34)*Math.exp(-eb*4.2)*Math.min(1,eb*220)*duck*.8;
+   const ar=CH[c][AP[s16%16]%3]+12+((bar>=4&&s16%4===2)?12:0),af=f(ar);s+=(sq(af*st)*.4+tri(af*st)*.4)*Math.exp(-st*13)*Math.min(1,st*400)*.2;
+   for(const pn of CH[c])s+=tri(f(pn-12)*t)*.035*duck;
+   v.setInt16(44+i*2,Math.tanh(s*1.15)*.85*30000,true)}
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))};
+ return{start(){try{if(!url)url=build();if(a){try{a.pause()}catch(_){}}a=new Audio(url);a.loop=true;a.volume=.4;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},stop(){try{if(a){a.pause();a=null}}catch(e){}}}
+})();
 function bayway(g){
  const H=600,HOR=210,BASE=545,F=9,LANE=108,CYC=1900,FAR=80;
  const{c,x,pos}=stage(g,H);c.style.touchAction="none";
@@ -1782,7 +1803,8 @@ function bayway(g){
  c.onpointerup=e=>{if(down===null)return;const px=pos(e)[0],dx=px-down;steer((Math.abs(dx)>30?dx>0:px>180)?1:-1);down=null};
  const key=e=>{if(e.key==="ArrowLeft")steer(-1);if(e.key==="ArrowRight")steer(1)};
  addEventListener("keydown",key);
- stop=()=>{cancelAnimationFrame(id);removeEventListener("keydown",key)};
+ stop=()=>{cancelAnimationFrame(id);removeEventListener("keydown",key);DRIVE.stop()};
+ DRIVE.start();
  const scale=d=>F/(F+Math.max(d,-3));
  const sx=(off,s)=>180+off*LANE*s, sy=s=>HOR+(BASE-HOR)*s;
  const quad=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()};
@@ -1876,7 +1898,7 @@ function bayway(g){
   const score=Math.floor(dist/2)+bonus;
   box(x,8,8,344,40,"#2e303fdd",18);text(x,score,24,35,21,"#fff","left");text(x,"♥".repeat(Math.max(0,hearts)),336,35,21,"#ff7a68","right");text(x,ZONES[z],180,33,13);
   if(banner>0){box(x,20,82,320,36,"#c24332",18);text(x,banTxt,180,106,banTxt.length>26?15:18)}
-  if(hearts<=0){over({...g,id:"bayway-2",base:"bayway"},score);return}
+  if(hearts<=0){DRIVE.stop();over({...g,id:"bayway-2",base:"bayway"},score);return}
   id=requestAnimationFrame(frame);
  };
  id=requestAnimationFrame(frame);
