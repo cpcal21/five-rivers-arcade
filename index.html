@@ -159,23 +159,22 @@ function home(){
  };
  const isle=(cx,cy,w,seed,id,label,name,place,lm)=>spot(id,label,land(cx,cy,w*.92,seed)+`<ellipse cx="${cx}" cy="${cy+10}" rx="${w*.5}" ry="${w*.16}" fill="#3d6d1a" opacity=".28"/><g transform="translate(${cx},${cy+6})">${lm}</g>`+R(cx-w*1.2,cy-w*.95,w*2.4,w*1.8,"#0000")+sign(cx,cy+w*.82+4,id,name,place));
  const islet=(cx,cy,w,seed)=>`<g pointer-events="none">${land(cx,cy,w,seed)}</g>`;
- s+=islet(330,504,17,5)+islet(308,1263,19,9)+islet(786,700,16,13)+islet(22,1351,18,17);
+ s+=islet(330,504,17,5)+islet(392,1215,19,9)+islet(806,880,16,13)+islet(22,1351,18,17);
  s+=isle(186,383,72,21,"scores","High Scores","High Scores","Tap for leaderboards",LM.tower());
- s+=isle(54,570,78,31,"beads","Beads in the Tree","Beads in the Tree","Goal: 1 million",LM.beads());
- s+=isle(296,669,70,41,"coffee","Tribe Coffee House","Tribe Coffee House","Build your shop",LM.coffee());
+ s+=isle(222,668,70,41,"coffee","Tribe Coffee House","Tribe Coffee House","Build your shop",LM.coffee());
  s+=isle(484,526,66,51,"loadout","Load Out","Load Out","Pack the trailer",LM.load());
- s+=isle(582,757,76,61,"bounce","InvestiGator Bounce","InvestiGator Bounce","Tilt to bounce",LM.bounce());
- s+=isle(362,911,72,71,"dance","WildGregs Dance Off","WildGregs Dance Off","Line dancing",LM.dance());
- s+=isle(131,867,70,81,"mardi","Mardi Gras Catch","Mardi Gras Catch","Catch the throws",LM.mardi());
+ s+=isle(654,722,76,61,"bounce","InvestiGator Bounce","InvestiGator Bounce","Tilt to bounce",LM.bounce());
+ s+=isle(20,560,72,71,"dance","WildGregs Dance Off","WildGregs Dance Off","Line dancing",LM.dance());
+ s+=isle(2,880,70,81,"mardi","Mardi Gras Catch","Mardi Gras Catch","Catch the throws",LM.mardi());
  s+=isle(32,1120,78,91,"rumble","Mascot Showdown","Mascot Showdown","SouthPaw vs. Mac",LM.rumble());
- s+=isle(274,1120,72,101,"putt","Azalea Putt-Putt","Azalea Putt-Putt","9 holes",LM.putt());
- s+=isle(494,1087,68,111,"river","River Run","River Run","The Mobile River",LM.river());
- s+=isle(692,1219,74,121,"bayway","Bayway Bonanza","Bayway Bonanza","Into Mobile, no finish",LM.bayway());
+ s+=isle(250,1205,72,101,"putt","Azalea Putt-Putt","Azalea Putt-Putt","9 holes",LM.putt());
+ s+=isle(520,1150,68,111,"river","River Run","River Run","The Mobile River",LM.river());
+ s+=isle(742,1372,74,121,"bayway","Bayway Bonanza","Bayway Bonanza","Into Mobile, no finish",LM.bayway());
  s+=isle(428,1351,70,131,"hoops","Mitchell Center Shootout","Mitchell Center","Shootout: beat the buzzer",LM.hoops());
  s+=isle(716,505,66,151,"archery","Bayou Bullseye","Bayou Bullseye","10 arrows",LM.archery());
  s+=isle(186,1384,64,141,"pelican","Flappy Pelican","Flappy Pelican","Tap to fly",LM.pelican());
  /* coming soon: a projector island beaming a countdown into the sky */
- {const ix=700,iy=1075,px=ix,top=880,pw=252,ph=88,cy0=iy-34,gx=-5,
+ {const ix=712,iy=1160,px=ix,top=965,pw=252,ph=88,cy0=iy-34,gx=-5,
    crate=R(-20,-34,40,34,"#c9975b",3)+R(-20,-34,40,6,"#e0b27a",3)+R(-20,-18,40,3,"#a8773f")+T(0,-9,"?",22,"#fff",'font-weight="900" stroke="#6a4626" stroke-width="1"')+R(-9,-40,18,8,"#3b3d4d",3)+`<ellipse cx="0" cy="-41" rx="8" ry="2.6" fill="#9ff3ff" class="blink" style="animation-duration:2.2s"/>`,
    dg=(k,x)=>`<text data-cd="${k}" x="${x}" y="${top+62}" font-size="31" text-anchor="middle" font-weight="900" fill="#ff3b3b" stroke="#fff" stroke-width="1.6" paint-order="stroke" style="font-variant-numeric:tabular-nums">00</text>`,
    lab=(t,x)=>`<text x="${x}" y="${top+77}" font-size="8" text-anchor="middle" font-weight="800" fill="#9ff3ff" letter-spacing="1">${t}</text>`,
@@ -188,8 +187,13 @@ function home(){
    +`<text data-cl x="${px}" y="${top+26}" font-size="19" text-anchor="middle" font-weight="900" fill="#fff" stroke="#27c5e8" stroke-width="1.4" paint-order="stroke" letter-spacing="2">NEW GAMES</text>`
    +xs.map((x,i)=>dg(i,x)).join("")+[-64,0,64].map(v=>`<text x="${px+v}" y="${top+60}" font-size="26" text-anchor="middle" font-weight="900" fill="#ff3b3b">-</text>`).join("")
    +lab("DAYS",xs[0])+lab("HRS",xs[1])+lab("MIN",xs[2])+lab("SEC",xs[3])+`</g></g></g>`}
+ /* the centerpiece: the community game, big and glowing in the middle of the map */
+ {const bx=335,by=915,bw=124,k=bw/78*.86,
+   halo=`<g pointer-events="none"><circle cx="${bx}" cy="${by-20}" r="${bw*1.9}" fill="#ffe9a8" opacity=".10"/><circle cx="${bx}" cy="${by-20}" r="${bw*1.5}" fill="#ffe9a8" opacity=".12"/><circle class="rip" cx="${bx}" cy="${by-10}" r="${bw*1.75}" fill="none" stroke="#fff3b0" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".7"/>${[[-.9,-.95],[.95,-.7],[-1.1,.2],[1.15,.35],[.1,-1.4]].map(([a,b],i)=>`<g class="tw" style="animation-delay:-${i*.6}s">${P(`M${bx+a*bw} ${by+b*bw-7}l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2z`,"#fff6b0")}</g>`).join("")}</g>`,
+   bsign=(()=>{const y=by+bw*.82+8,w=190;return `<g transform="translate(${bx},${y}) scale(1.35) translate(${-bx},${-y})" style="transform-box:view-box;transform-origin:0 0">`+R(bx-w/2,y+3,w,46,"#0004",14)+R(bx-w/2,y,w,46,"#fff",14)+T(bx,y+20,"Beads in the Tree",15.5,"#2e303f",'font-weight="900"')+T(bx,y+37,"Community goal: 1 million",10.5,"#c24332",'font-weight="800"')+`</g>`})();
+  s+=halo+spot("beads","Beads in the Tree",land(bx,by,bw*.92,31)+`<ellipse cx="${bx}" cy="${by+14}" rx="${bw*.55}" ry="${bw*.17}" fill="#3d6d1a" opacity=".28"/><g transform="translate(${bx},${by+8}) scale(${k})" style="transform-box:view-box;transform-origin:0 0">${LM.beads()}</g>`+R(bx-bw*1.25,by-bw*1.45,bw*2.5,bw*2.35,"#0000")+bsign)}
  const gull=(y,dir,du,dl)=>`<g transform="translate(0,${y})" pointer-events="none"><g class="${dir>0?"swR":"swL"}" style="animation-duration:${du}s;animation-delay:-${dl}s"><g class="flap">${P("M0 0q8-10 16 0q8-10 16 0q-8-3-16 4q-8-7-16-4z","#fff",'stroke="#6f7fa6" stroke-width="1"')}</g></g></g>`;
- s+=ship(192,1241,.8,0)+ship(512,985,.8,-1.2)+ship(346,774,.8,-2.1)+ship(582,1362,.8,-.7);
+ s+=ship(120,1300,.8,0)+ship(120,1030,.8,-1.2)+ship(470,730,.8,-2.1)+ship(582,1362,.8,-.7);
  s+=gull(330,1,28,5)+gull(700,-1,34,12)+gull(1250,1,40,20)+gull(1050,-1,31,3);
  s+=`<text x="335" y="1670" font-size="15" text-anchor="middle" fill="#fff" stroke="#1b6fb5" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-weight="900">Happy winter break!</text><text x="335" y="1692" font-size="11" text-anchor="middle" fill="#fff" stroke="#1b6fb5" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-weight="900">from your Five Rivers family</text>`;
 
@@ -221,7 +225,7 @@ function home(){
  show(el("style",{textContent:TOWN_CSS}),el("div",{className:"top"},el("h1"),btn(me?me.name:"Pick a name",()=>nameForm(home),"alt"),btn("Scores",()=>boards())),wrap);
  app.append(ctl,hint);
  setTimeout(()=>hint.classList.add("gone"),5000);
- size();{const[w,h]=dims();z=.62;cx=225;cy=70+(W0/z*h/w)/2;apply()}
+ size();{const[w,h]=dims();z=.54;cx=330;cy=60+(W0/z*h/w)/2;apply()}
  addEventListener("resize",size);
  stop=()=>{removeEventListener("resize",size);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)};
 }
@@ -1053,14 +1057,14 @@ function beads(g){
  if(!window.__cheerUrl)try{const bin=atob(CHEER_SND.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);window.__cheerUrl=URL.createObjectURL(new Blob([u8],{type:"audio/mpeg"}))}catch(e){window.__cheerUrl=CHEER_SND}
  const audio=()=>{};
  const speak=()=>{try{const n=Date.now();if(n-(window.__cheerAt||0)<6000)return;window.__cheerAt=n;if(window.__cheerA){try{window.__cheerA.pause()}catch(e){}}const a=new Audio(window.__cheerUrl);window.__cheerA=a;window.__cheerN=(window.__cheerN||0)+1;window.__cheerP=0;a.addEventListener("playing",()=>{window.__cheerP++});const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}};
- const shown=()=>base;
+ let pend=0;const shown=()=>base+session+pend;
  const poll=async()=>{try{const r=await beadsTotal();base=r.total;players=r.players;offlineCounter=!!r.local;bad=false}catch(e){bad=true}};
  /* a session is added to the community total only when it ends */
  const send=async amt=>{if(amt<=0)return true;
   if(!online){save("beadsLocal",load("beadsLocal",0)+amt);return true}
   if(!me||!me.id){save("beadsUnsent",load("beadsUnsent",0)+amt);return false}
   try{await api("rpc/submit_score",{p_id:me.id,p_secret:me.secret,p_game:"beads",p_score:Math.min(100000,amt)});return true}catch(e){save("beadsUnsent",load("beadsUnsent",0)+amt);return false}};
- const endSession=async()=>{const amt=session;session=0;const ok=await send(amt);await poll();return{amt,ok}};
+ const endSession=async()=>{const amt=session;session=0;pend=amt;const ok=await send(amt);await poll();pend=0;return{amt,ok}};
  const add=()=>{session++;mine++;save("beadsMine",mine)};
  {const old=load("beadsUnsent",0);if(old>0&&online&&me&&me.id){save("beadsUnsent",0);send(old).then(poll)}else poll()}
  const onVis=()=>{if(document.hidden&&session>0)endSession()};document.addEventListener("visibilitychange",onVis);addEventListener("pagehide",onVis);
@@ -1122,11 +1126,13 @@ function beads(g){
    if(T>.4){box(x,22,iy+8,150,52,"#fff",20);x.fillStyle="#fff";x.beginPath();x.moveTo(166,iy+30);x.lineTo(ix+28,iy+52);x.lineTo(160,iy+50);x.fill();text(x,"Great job!",97,iy+42,24,"#2a1840")}
    x.restore()}
   const tot=shown(),pct=Math.min(1,tot/BEADS_GOAL);
-  box(x,8,8,344,58,"#2a1840e6",16);text(x,bad?"Community counter offline":offlineCounter?"Preview total: "+fmt(tot):"Community: "+fmt(tot)+" / "+fmt(BEADS_GOAL),180,29,14,"#fff");
-  box(x,20,38,320,12,"#ffffff2a",6);if(pct>0){const gr=x.createLinearGradient(20,0,340,0);gr.addColorStop(0,"#7b3fb8");gr.addColorStop(.5,"#f2c230");gr.addColorStop(1,"#2f9e62");box(x,20,38,Math.max(10,320*pct),12,gr,6)}
-  text(x,(players?players+" players · ":"")+(pct*100).toFixed(pct<.1?1:0)+"% of the goal",180,60,10,"#ffe9a8");
-  box(x,8,72,170,34,"#c24332",17);text(x,"This session: "+fmt(session),20,95,15,"#fff","left");
-  box(x,W-148,72,140,26,"#2a184099",13);text(x,"Your total: "+fmt(mine),W-138,90,12,"#fff","left");
+  box(x,8,8,344,76,"#2a1840ee",16);
+  text(x,bad?"COMMUNITY COUNTER OFFLINE":offlineCounter?"PREVIEW TOTAL":"COMMUNITY TOTAL",20,24,10.5,"#ffe9a8","left");
+  text(x,fmt(tot),20,52,30,"#fff","left");
+  text(x,"of "+fmt(BEADS_GOAL),340,46,12,"#ffffffcc","right");text(x,(players?players+" players · ":"")+(pct*100).toFixed(pct<.1?1:0)+"%",340,24,10.5,"#ffe9a8","right");
+  box(x,20,64,320,10,"#ffffff2a",5);if(pct>0){const gr=x.createLinearGradient(20,0,340,0);gr.addColorStop(0,"#7b3fb8");gr.addColorStop(.5,"#f2c230");gr.addColorStop(1,"#2f9e62");box(x,20,64,Math.max(10,320*pct),10,gr,5)}
+  box(x,8,92,170,34,"#c24332",17);text(x,"This session: "+fmt(session),20,115,15,"#fff","left");
+  box(x,W-148,92,140,26,"#2a184099",13);text(x,"Your total: "+fmt(mine),W-138,110,12,"#fff","left");
   if(hint>0){x.globalAlpha=Math.min(1,hint);box(x,26,440,308,92,"#2a1840ec",18);text(x,"Tap to toss a necklace",180,470,16,"#fff");text(x,"Every toss is 1 point for your session.",180,494,12,"#ffe9a8");text(x,"Tap Finish to add it to the goal.",180,512,12,"#ffe9a8");x.globalAlpha=1}};
  const frame=now=>{if(dead)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;if(hint>0&&t>3&&!fly.length)hint-=dt*.35;
   let r=dt;while(r>0){const d=Math.min(r,1/120);step(d);r-=d}
